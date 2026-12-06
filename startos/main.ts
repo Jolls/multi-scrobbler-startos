@@ -76,11 +76,18 @@ walk('/config')`,
       },
       ready: {
         display: i18n('Web Interface'),
+        // Upstream's own Docker HEALTHCHECK script: passes only when
+        // /api/version answers 2xx, not merely when the port is open. It reads
+        // PORT with a default of 9078, which is uiPort.
         fn: () =>
-          sdk.healthCheck.checkPortListening(effects, uiPort, {
-            successMessage: i18n('The web interface is ready'),
-            errorMessage: i18n('The web interface is not ready'),
-          }),
+          sdk.healthCheck.runHealthScript(
+            ['/nodejs/bin/node', '/app/healthcheck.js'],
+            subcontainer,
+            {
+              errorMessage: i18n('The web interface is not ready'),
+              message: () => i18n('The web interface is ready'),
+            },
+          ),
       },
       requires: ['chown'],
     })

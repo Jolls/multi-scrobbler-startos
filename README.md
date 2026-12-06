@@ -252,12 +252,15 @@ Two tasks.
 
 One check, on the daemon.
 
-- **`multi-scrobbler`** — succeeds once port 9078 accepts a connection. It deliberately does
-  not use the application's own `/api/health` endpoint, which reports per-source and
-  per-client connectivity and legitimately returns a non-200 while sources are still being
-  configured or authorized; treating that as the readiness signal would report a correctly
-  running service as crashed. A failure here therefore means the web server never bound its
-  port at all — read the subcontainer's logs for a startup error. It says nothing about
+- **`multi-scrobbler`** — runs upstream's own Docker healthcheck script
+  (`/nodejs/bin/node /app/healthcheck.js`, shipped since 0.21.5) in the subcontainer. It
+  succeeds once `GET /api/version` on port 9078 answers with a 2xx, so the app is serving
+  requests, not just listening. It deliberately does not use the application's
+  `/api/health` endpoint, which reports per-source and per-client connectivity and
+  legitimately returns a non-200 while sources are still being configured or authorized;
+  treating that as the readiness signal would report a correctly running service as
+  crashed. A failure here means the web server is not answering — read the subcontainer's
+  logs for a startup error. It says nothing about
   whether any source or client is connected; the dashboard is where that lives.
 
 ## Backups and Restore
