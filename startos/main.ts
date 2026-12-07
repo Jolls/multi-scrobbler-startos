@@ -14,21 +14,6 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const adminPassword = await storeJson
     .read((s) => s.adminPassword)
     .const(effects)
-  const env = {
-    PORT: `${uiPort}`,
-    CONFIG_DIR: '/config',
-    DATA_DIR: '/config',
-    TZ: 'Etc/UTC',
-    // better-auth fixes the cookie's Secure flag once at startup, and
-    // upstream turns it on whenever BASE_URL is https. That would break
-    // logging in over any plain-http address (e.g. Tor), so keep it off.
-    SECURE_COOKIES: 'false',
-    ...(baseUrl ? { BASE_URL: baseUrl } : {}),
-    // Applied once per distinct value (upstream stores a fingerprint),
-    // so it sets the first password and every rotation, but never
-    // overwrites a password later changed in the dashboard.
-    ...(adminPassword ? { ADMIN_RESET_PW: adminPassword } : {}),
-  }
 
   const subcontainer = sdk.SubContainer.of(
     effects,
@@ -73,26 +58,30 @@ walk('/config')`,
       subcontainer,
       exec: {
         command: sdk.useEntrypoint(),
-        env,
+        env: {
+          PORT: `${uiPort}`,
+          CONFIG_DIR: '/config',
+          DATA_DIR: '/config',
+          TZ: 'Etc/UTC',
+          // better-auth fixes the cookie's Secure flag once at startup, and
+          // upstream turns it on whenever BASE_URL is https. That would break
+          // logging in over any plain-http address (e.g. Tor), so keep it off.
+          SECURE_COOKIES: 'false',
+          ...(baseUrl ? { BASE_URL: baseUrl } : {}),
+          // Applied once per distinct value (upstream stores a fingerprint),
+          // so it sets the first password and every rotation, but never
+          // overwrites a password later changed in the dashboard.
+          ...(adminPassword ? { ADMIN_RESET_PW: adminPassword } : {}),
+        },
       },
       ready: {
         display: i18n('Web Interface'),
-        // Upstream's own Docker HEALTHCHECK script: passes only when
-        // /api/version answers 2xx, not merely when the port is open. It gets
-        // the daemon's env so it reads the same PORT and BASE_URL. It ignores
-        // a baseUrl in config.json, which Set Callback Address owns instead.
-        fn: async () => {
-          const { exitCode } = await subcontainer.exec(
-            ['/nodejs/bin/node', '/app/healthcheck.js'],
-            { env, timeout: 10_000 },
-          )
-          return exitCode === 0
-            ? { result: 'success', message: i18n('The web interface is ready') }
-            : {
-                result: 'failure',
-                message: i18n('The web interface is not ready'),
-              }
-        },
+        // Readiness does not depend on the base path in config.json.
+        fn: () =>
+          sdk.healthCheck.checkPortListening(effects, uiPort, {
+            successMessage: i18n('The web interface is ready'),
+            errorMessage: i18n('The web interface is not ready'),
+          }),
       },
       requires: ['chown'],
     })
