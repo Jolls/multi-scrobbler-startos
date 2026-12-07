@@ -68,6 +68,7 @@ authorization links for anything not yet approved, and the recent plays it has p
 - **Edit config.json** — add or change sources and clients. Submitting restarts the service.
   Re-running replaces the file with exactly what you submit, so it is also how you undo a
   change.
+  Don't add a top-level `baseUrl` to it: **Set Callback Address** sets this service's address.
 - **Get Maloja Connection Info** — gives you the URL a Maloja client entry needs when Maloja
   is running on this same server.
 - **Set Admin Password** — creates a new random password for the admin account and shows it

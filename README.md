@@ -202,6 +202,8 @@ password, and a cleanup.
   source entry saves without complaint and surfaces later as an application error in the logs
   and on the dashboard. Available in any state; submitting restarts the daemon. Safe to
   re-run — it overwrites with exactly what was submitted, so it is also how you revert.
+  Leave out a top-level `baseUrl`: upstream prefers it to `BASE_URL`, so it would override
+  **Set Callback Address** with a fixed address, and a path in it fails the health check.
 
 - **Get Maloja Connection Info** (`maloja-connection-info`) — run it before adding a Maloja
   client, to get the URL that entry's `url` field needs. Reads nothing and changes nothing,
@@ -253,15 +255,18 @@ Two tasks.
 One check, on the daemon.
 
 - **`multi-scrobbler`** — runs upstream's own Docker healthcheck script
-  (`/nodejs/bin/node /app/healthcheck.js`, shipped since 0.21.5) in the subcontainer. It
-  succeeds once `GET /api/version` on port 9078 answers with a 2xx, so the app is serving
-  requests, not just listening. It deliberately does not use the application's
+  (`/nodejs/bin/node /app/healthcheck.js`, shipped since 0.21.5) in the subcontainer, with
+  the daemon's environment. It succeeds once `GET /api/version` on port 9078, under the path
+  of `BASE_URL` if it has one, answers with a 2xx, so the app is serving requests, not just
+  listening. It deliberately does not use the application's
   `/api/health` endpoint, which reports per-source and per-client connectivity and
   legitimately returns a non-200 while sources are still being configured or authorized;
   treating that as the readiness signal would report a correctly running service as
   crashed. A failure here means the web server is not answering — read the subcontainer's
-  logs for a startup error. It says nothing about
-  whether any source or client is connected; the dashboard is where that lives.
+  logs for a startup error. The script does not read `config.json`, so a top-level `baseUrl`
+  there with a path (which moves the API under that path) also fails it; remove that key. It
+  says nothing about whether any source or client is connected; the dashboard is where that
+  lives.
 
 ## Backups and Restore
 
