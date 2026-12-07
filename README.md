@@ -202,6 +202,8 @@ password, and a cleanup.
   source entry saves without complaint and surfaces later as an application error in the logs
   and on the dashboard. Available in any state; submitting restarts the daemon. Safe to
   re-run — it overwrites with exactly what was submitted, so it is also how you revert.
+  Use **Set Callback Address** to follow a hostname's current port and scheme. A top-level
+  `baseUrl` overrides that action and uses the address from the file instead.
 
 - **Get Maloja Connection Info** (`maloja-connection-info`) — run it before adding a Maloja
   client, to get the URL that entry's `url` field needs. Reads nothing and changes nothing,
@@ -252,13 +254,10 @@ Two tasks.
 
 One check, on the daemon.
 
-- **`multi-scrobbler`** — succeeds once port 9078 accepts a connection. It deliberately does
-  not use the application's own `/api/health` endpoint, which reports per-source and
-  per-client connectivity and legitimately returns a non-200 while sources are still being
-  configured or authorized; treating that as the readiness signal would report a correctly
-  running service as crashed. A failure here therefore means the web server never bound its
-  port at all — read the subcontainer's logs for a startup error. It says nothing about
-  whether any source or client is connected; the dashboard is where that lives.
+- **`multi-scrobbler`** — checks for a listener on port 9078, independent of any base path
+  in `config.json`. If readiness fails, look for startup errors in the subcontainer's logs.
+  The check does not depend on `/api/health`, which can report a non-200 while sources or
+  clients are being configured or authorized. Check the dashboard for their status.
 
 ## Backups and Restore
 

@@ -76,6 +76,7 @@ walk('/config')`,
       },
       ready: {
         display: i18n('Web Interface'),
+        // Readiness does not depend on the base path in config.json.
         fn: () =>
           sdk.healthCheck.checkPortListening(effects, uiPort, {
             successMessage: i18n('The web interface is ready'),
