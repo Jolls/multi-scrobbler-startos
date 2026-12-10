@@ -50,7 +50,7 @@ export const pruneDbBackups = sdk.Action.withoutInput(
         effects,
         { imageId: 'multi-scrobbler' },
         sdk.Mounts.of().mountVolume({
-          volumeId: 'config',
+          volume: sdk.volumes.config,
           subpath: null,
           mountpoint: '/config',
           readonly: true,
