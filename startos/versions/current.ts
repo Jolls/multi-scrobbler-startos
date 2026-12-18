@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '0.21.6:1',
+  version: '0.21.7:0',
   releaseNotes: {
     en_US:
-      'Stopping multi-scrobbler no longer waits for a health check that is still running.',
+      'Updates multi-scrobbler to 0.21.7, which can import scrobbles from Koito and ListenBrainz, including their export files, and fixes several Chromecast, ListenBrainz and teal.fm bugs.',
     es_ES:
-      'Detener multi-scrobbler ya no espera a que termine una comprobación de estado en curso.',
+      'Actualiza multi-scrobbler a 0.21.7, que puede importar scrobbles desde Koito y ListenBrainz, incluidos sus archivos de exportación, y corrige varios errores de Chromecast, ListenBrainz y teal.fm.',
     de_DE:
-      'Das Stoppen von multi-scrobbler wartet nicht mehr auf eine noch laufende Zustandsprüfung.',
+      'Aktualisiert multi-scrobbler auf 0.21.7. Scrobbles lassen sich jetzt aus Koito und ListenBrainz importieren, auch aus deren Exportdateien; mehrere Fehler bei Chromecast, ListenBrainz und teal.fm sind behoben.',
     pl_PL:
-      'Zatrzymanie multi-scrobblera nie czeka już na trwające sprawdzenie stanu.',
+      'Aktualizuje multi-scrobblera do wersji 0.21.7, która importuje scrobble z Koito i ListenBrainz, także z ich plików eksportu, oraz naprawia kilka błędów Chromecasta, ListenBrainz i teal.fm.',
     fr_FR:
-      'L’arrêt de multi-scrobbler n’attend plus la fin d’une vérification d’état en cours.',
+      'Met à jour multi-scrobbler vers 0.21.7, qui peut importer des scrobbles depuis Koito et ListenBrainz, y compris leurs fichiers d’export, et corrige plusieurs bugs liés à Chromecast, ListenBrainz et teal.fm.',
   },
   migrations: {
     // Upstream 0.21.3 migrates its database on first start, with no down
